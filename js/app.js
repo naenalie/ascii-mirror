@@ -463,14 +463,17 @@ function takeSnap() {
   out.width = pic.width + pad * 2; out.height = pic.height + pad * 2 + cap;
   c.fillStyle = PINK; c.fillRect(0, 0, out.width, out.height);
   c.fillStyle = CREAM; c.fillRect(pad - 12, pad - 12, pic.width + 24, pic.height + 24);
-  c.fillStyle = DEEP; c.fillRect(pad - 4, pad - 4, pic.width + 8, pic.height + 8);
-  c.drawImage(pic, pad, pad);
+    c.drawImage(pic, pad, pad);
   const capY = out.height - cap / 2 - 4;
   c.textBaseline = 'middle';
-  c.font = `40px "Rubik Mono One", sans-serif`;
-  c.fillStyle = DEEP; c.fillText('CERMIN ASCII', pad + 3, capY + 4);
+  c.font = `46px "Luckiest Guy", sans-serif`;
+  c.lineJoin = 'round';
+  // block extrusion down-right, then outline, then fill: the cafe wordmark look
+  c.fillStyle = FOREST;
+  for (let k = 5; k >= 1; k--) c.fillText('CERMIN ASCII', pad + k, capY + k);
+  c.strokeStyle = FOREST; c.lineWidth = 6; c.strokeText('CERMIN ASCII', pad, capY);
   c.fillStyle = CREAM; c.fillText('CERMIN ASCII', pad, capY);
-  c.font = `800 18px ${FONT}`; c.textAlign = 'right'; c.fillStyle = DEEP;
+  c.font = `600 18px "Onest", sans-serif`; c.textAlign = 'right'; c.fillStyle = FOREST;
   const d = new Date();
   c.fillText(`no.${String(++snapsCount).padStart(2, '0')} · ${d.toLocaleDateString('id-ID')} · ${g.cols}x${g.rows}`, out.width - pad, capY);
 
@@ -494,11 +497,10 @@ function addSnap(blob, text, n) {
 
 // ---------- start ----------
 async function init() {
-  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Rubik Mono One"'); } catch { /* fonts are optional */ }
+  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Luckiest Guy"'); await document.fonts.load('600 18px "Onest"'); } catch { /* fonts are optional */ }
   ctx.font = `800 100px ${FONT}`;
   cellW = ctx.measureText('M').width / 100 || 0.6;
   renderParts(); renderSigns(); setTheme(0);
-  $('dateText').textContent = new Date().toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }).toUpperCase();
   // empty screen pattern so the frame is not blank before the camera starts
   const cols = state.cols, rows = Math.round(cols * 0.75 * cellW);
   const rgb = new Uint8Array(cols * rows * 3);
