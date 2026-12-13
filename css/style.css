@@ -33,7 +33,7 @@
 }
 
 * { box-sizing: border-box; }
-html { background: #efe2a8; }
+html { background: var(--cream); }
 body {
   margin: 0;
   color: var(--ink);
