@@ -218,9 +218,16 @@ function setFrozen(on) {
 }
 
 // ---------- main loop ----------
+let loopErr = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   if (state.frozen || !seg) return;
+  try { step(now); } catch (e) {
+    if (loopErr++ < 3) console.error(e);
+    $('perf').textContent = `trouble: ${String(e.message || e).slice(0, 80)}`;
+  }
+}
+function step(now) {
   if (!image && video.readyState < 2) return;
   frame++;
   ts = Math.max(ts + 1, Math.round(now));
