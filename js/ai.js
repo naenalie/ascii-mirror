@@ -59,7 +59,9 @@ export async function fetchModel(url, onProgress) {
   return out;
 }
 
+const params = new URLSearchParams(location.search);
 async function withDelegate(make) {
+  if (params.get('delegate') === 'cpu') return { task: await make('CPU'), delegate: 'CPU' };
   try { return { task: await make('GPU'), delegate: 'GPU' }; }
   catch (e) {
     console.warn('GPU delegate failed, using CPU', e);

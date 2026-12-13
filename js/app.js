@@ -2,7 +2,7 @@ import {
   CLASSES, RAMPS, PART_RAMPS, GESTURES, HAND_BONES, FINGER_TIPS,
   gridSize, buildGrid, classShare, line, toText, GestureHold,
 } from './ascii-core.js';
-import { createSegmenter, createHands, segment, recognize } from './ai.js';
+import { createSegmenter, createHands, segment, recognize } from './ai.js?v=4';
 
 const $ = id => document.getElementById(id);
 
@@ -138,7 +138,7 @@ async function ensureModels() {
       seg = s.task;
       $('segLine').textContent = `selfie multiclass segmenter · ${s.delegate}`;
       showLoading('Downloading the hand-sign recognizer (8 MB)', 0);
-      try {
+      if (new URLSearchParams(location.search).get('hands') !== '0') try {
         const h = await createHands(p => showLoading('Downloading the hand-sign recognizer (8 MB)', p));
         hands = h.task;
         $('handLine').textContent = `gesture recognizer · ${h.delegate}`;
@@ -218,13 +218,13 @@ function setFrozen(on) {
 }
 
 // ---------- main loop ----------
-let loopErr = 0;
+let loopErr = 0, stage = '';
 function loop(now) {
   requestAnimationFrame(loop);
   if (state.frozen || !seg) return;
   try { step(now); } catch (e) {
     if (loopErr++ < 3) console.error(e);
-    $('perf').textContent = `trouble: ${String(e.message || e).slice(0, 80)}`;
+    $('perf').textContent = `trouble in ${stage}: ${String(e.message || e).slice(0, 80)}`;
   }
 }
 function step(now) {
@@ -243,7 +243,9 @@ function step(now) {
 
   // 2. AI: body parts every frame, hands every other frame
   let t0 = performance.now();
+  stage = 'segmenter';
   const mask = segment(seg, work, ts);
+  stage = 'drawing';
   segMs = segMs * 0.85 + (performance.now() - t0) * 0.15;
   if (hands && frame % 2 === 0) {
     t0 = performance.now();
