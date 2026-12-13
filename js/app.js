@@ -82,7 +82,7 @@ THEMES.forEach((t, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'swatch'; b.title = t.name; b.setAttribute('aria-label', t.name);
   b.style.setProperty('--sw-bg', t.bg);
-  b.innerHTML = `<i style="background:${t.parts.face}"></i><i style="background:${t.parts.hair}"></i><i style="background:${t.parts.clothes}"></i><span>${t.name}</span>`;
+  b.innerHTML = `<span class="sw"><i style="background:${t.parts.face}"></i><i style="background:${t.parts.hair}"></i><i style="background:${t.parts.clothes}"></i></span><span>${t.name}</span>`;
   b.addEventListener('click', () => setTheme(i));
   $('themeChoices').append(b);
 });
@@ -214,7 +214,7 @@ function begin(tag) {
 function setFrozen(on) {
   state.frozen = on;
   $('freeze').setAttribute('aria-pressed', String(on));
-  $('freeze').textContent = on ? 'Frozen' : 'Freeze';
+  $('freezeText').textContent = on ? 'frozen' : 'freeze';
 }
 
 // ---------- main loop ----------
@@ -380,7 +380,7 @@ function updateSide(cls, cols, rows, now) {
   // current sign
   const name = lastHand.name, has = name && name !== 'None';
   $('signEmoji').textContent = SIGN_EMOJI[has ? name : 'None'] || '·';
-  $('signName').textContent = has ? name.replace('_', ' ') : (lastHand.landmarks?.length ? 'Hand, no sign' : 'No hand yet');
+  $('signName').textContent = has ? name.replace('_', ' ') : (lastHand.landmarks?.length ? 'hand, no sign' : 'no hand yet');
   $('signScore').textContent = has ? `${Math.round(lastHand.score * 100)}% sure · ${GESTURES[name] || ''}` : 'hold a sign up to the camera';
   for (const li of $('signs').children) li.classList.toggle('on', li.dataset.g === name);
 }
@@ -436,7 +436,7 @@ function takeSnap() {
   c.fillStyle = INK; c.fillRect(pad - 8, pad - 8, pic.width + 16, pic.height + 16);
   c.drawImage(pic, pad, pad);
   c.fillStyle = CREAM;
-  c.font = `44px "Bagel Fat One", Rubik, sans-serif`; c.textBaseline = 'middle';
+  c.font = `48px "Patrick Hand", sans-serif`; c.textBaseline = 'middle';
   c.fillText('ASCII MIRROR', pad, out.height - cap / 2 - 6);
   c.font = `700 18px ${FONT}`; c.textAlign = 'right';
   const d = new Date();
@@ -462,10 +462,11 @@ function addSnap(blob, text, n) {
 
 // ---------- start ----------
 async function init() {
-  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Bagel Fat One"'); } catch { /* fonts are optional */ }
+  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Patrick Hand"'); } catch { /* fonts are optional */ }
   ctx.font = `800 100px ${FONT}`;
   cellW = ctx.measureText('M').width / 100 || 0.6;
   renderParts(); renderSigns(); setTheme(0);
+  $('dateText').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
   // empty screen pattern so the frame is not blank before the camera starts
   const cols = state.cols, rows = Math.round(cols * 0.75 * cellW);
   const rgb = new Uint8Array(cols * rows * 3);

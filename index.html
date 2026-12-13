@@ -5,162 +5,182 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ASCII Mirror · your webcam, typed out by two tiny AI models</title>
 <meta name="description" content="Live webcam to ASCII art in the browser. A body-part segmenter picks the characters, a hand-sign recognizer works the controls. Nothing is uploaded.">
-<meta name="theme-color" content="#e5a300">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23293379'/%3E%3Ctext x='32' y='46' font-family='monospace' font-size='40' font-weight='700' text-anchor='middle' fill='%23e5a300'%3E@%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#b7cbef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='12' fill='%23f7efd8' stroke='%232b2620' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='monospace' font-size='36' font-weight='700' text-anchor='middle' fill='%23b81817'%3E@%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=JetBrains+Mono:wght@500;800&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
-<svg class="doodles" aria-hidden="true" viewBox="0 0 1440 1400" preserveAspectRatio="none">
-  <path d="M40 210c40-30 70 30 110 0s70 30 110 0" class="squig red"/>
-  <path d="M1300 120c30 40-30 70 0 110s-30 70 0 110" class="squig blue"/>
-  <path d="M60 980c40-30 70 30 110 0s70 30 110 0s70 30 110 0" class="squig green"/>
-  <path d="M1320 900c30 40-30 70 0 110s-30 70 0 110" class="squig orange"/>
+<!-- hand-drawn wobble for every outline on the page -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="wobble2"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
 </svg>
 
-<header class="masthead">
-  <h1 class="title" aria-label="ASCII Mirror">
-    <span class="w1"><b>A</b><b>S</b><b>C</b><b>I</b><b>I</b></span>
-    <span class="w2"><b>M</b><b>I</b><b>R</b><b>R</b><b>O</b><b>R</b></span>
-  </h1>
-  <p class="kicker">Your webcam, typed out letter by letter.<br>Two tiny AI models decide which letters.</p>
-  <div class="stamp" aria-label="Runs in your browser, nothing uploaded">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <defs><path id="ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs>
-      <circle cx="60" cy="60" r="57" class="stamp-bg"/>
-      <text class="stamp-text"><textPath href="#ring">RUNS IN YOUR BROWSER ★ NOTHING UPLOADED ★</textPath></text>
-      <text x="60" y="70" text-anchor="middle" class="stamp-mid">100%</text>
-    </svg>
-  </div>
+<div class="sky" aria-hidden="true">
+  <svg class="cloud c1" viewBox="0 0 160 60"><path d="M20 50c-14 0-16-20 0-22 0-14 22-20 30-8 6-14 32-14 36 2 14-6 30 4 26 18 14 0 18 10 8 10z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 160 60"><path d="M20 50c-14 0-16-20 0-22 0-14 22-20 30-8 6-14 32-14 36 2 14-6 30 4 26 18 14 0 18 10 8 10z"/></svg>
+  <svg class="cloud c3" viewBox="0 0 160 60"><path d="M20 50c-14 0-16-20 0-22 0-14 22-20 30-8 6-14 32-14 36 2 14-6 30 4 26 18 14 0 18 10 8 10z"/></svg>
+</div>
+
+<header class="top">
+  <div class="tag-date paper" id="dateTag"><i class="hole"></i><span id="dateText">DEC 13</span></div>
+  <h1 class="title">ASCII mirror<svg class="scribble" viewBox="0 0 300 20" aria-hidden="true"><path d="M4 12c40-8 80 6 120-2s80-6 120 0 40 4 52-2"/></svg></h1>
+  <div class="tag-promise paper"><i class="hole"></i>runs in your browser.<br>nothing is uploaded.</div>
 </header>
 
+<div class="chain" aria-label="Hand signs the AI understands">
+  <svg class="chain-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 H1000"/></svg>
+  <ul class="signs" id="signs"></ul>
+</div>
+
 <main class="layout">
-  <section class="stage">
-    <div class="poster">
-      <span class="tag tag-live" id="liveTag">OFF AIR</span>
-      <span class="tag tag-perf" id="perf">— fps</span>
-      <div class="screen" id="screen">
-        <canvas id="ascii" aria-label="ASCII picture of the camera"></canvas>
-        <div class="intro" id="intro">
-          <p class="intro-big">Say cheese,<br>in characters.</p>
-          <div class="intro-actions">
-            <button class="btn btn-go" id="startCam" type="button">Turn on camera</button>
-            <label class="btn btn-file">Use a photo or video<input type="file" id="fileIn" accept="image/*,video/*" hidden></label>
-          </div>
-          <p class="intro-small">The first start downloads about 40 MB of model files. After that the camera picture never leaves this page.</p>
+  <section class="card main-card paper">
+    <i class="pin red" aria-hidden="true"></i>
+    <div class="card-head">
+      <h2 class="hand-h">Say cheese, in letters</h2>
+      <span class="pill" id="liveTag">off</span>
+    </div>
+    <div class="screen" id="screen">
+      <canvas id="ascii" aria-label="ASCII picture of the camera"></canvas>
+      <div class="intro" id="intro">
+        <p class="intro-big">turn the camera on<br>and watch yourself turn into text</p>
+        <div class="intro-actions">
+          <button class="btn-blue" id="startCam" type="button">Turn on camera</button>
+          <label class="btn-ticket">use a photo or video<input type="file" id="fileIn" accept="image/*,video/*" hidden></label>
         </div>
-        <div class="loading" id="loading" hidden>
-          <p class="loading-what" id="loadingWhat">Waking up the models</p>
-          <div class="loading-bar"><i id="loadingBar"></i></div>
-          <p class="loading-num" id="loadingNum">0%</p>
-        </div>
-        <div class="countdown" id="countdown" hidden></div>
-        <div class="flash" id="flash" hidden></div>
+        <p class="intro-small">The first start downloads about 40 MB of model files. After that, the camera picture never leaves this page.</p>
       </div>
-      <svg class="spark s1" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0l4 16 16 4-16 4-4 16-4-16-16-4 16-4z"/></svg>
-      <svg class="spark s2" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0l4 16 16 4-16 4-4 16-4-16-16-4 16-4z"/></svg>
+      <div class="loading" id="loading" hidden>
+        <p class="loading-what" id="loadingWhat">waking up the models</p>
+        <div class="loading-bar"><i id="loadingBar"></i></div>
+        <p class="loading-num" id="loadingNum">0%</p>
+      </div>
+      <div class="countdown" id="countdown" hidden></div>
+      <div class="flash" id="flash" hidden></div>
+      <span class="perf" id="perf">— fps</span>
     </div>
 
-    <div class="deck">
-      <button class="btn btn-snap" id="snap" type="button" disabled>Snap!</button>
-      <button class="btn btn-small" id="freeze" type="button" aria-pressed="false" disabled>Freeze</button>
-      <button class="btn btn-small" id="useCam" type="button">Camera</button>
-      <label class="btn btn-small">File<input type="file" id="fileIn2" accept="image/*,video/*" hidden></label>
+    <div class="trio">
+      <button class="trio-item" id="useCam" type="button">
+        <svg viewBox="0 0 48 40" aria-hidden="true"><rect x="4" y="10" width="40" height="26" rx="5" class="ic-fill-blue"/><path d="M16 10l4-6h8l4 6"/><circle cx="24" cy="23" r="8" class="ic-fill-cream"/><circle cx="24" cy="23" r="3.5"/></svg>
+        <span>camera</span>
+      </button>
+      <label class="trio-item">
+        <svg viewBox="0 0 48 40" aria-hidden="true"><rect x="6" y="6" width="36" height="30" rx="3" class="ic-fill-cream"/><path d="M8 32l11-12 8 8 5-5 9 9" class="ic-green"/><circle cx="32" cy="15" r="4" class="ic-fill-yellow"/></svg>
+        <span>photo or video</span>
+        <input type="file" id="fileIn2" accept="image/*,video/*" hidden>
+      </label>
+      <button class="trio-item" id="freeze" type="button" aria-pressed="false" disabled>
+        <svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 4v32M8 12l32 16M8 28l32-16" class="ic-blue"/><path d="M20 6l4 4 4-4M20 34l4-4 4 4"/></svg>
+        <span id="freezeText">freeze</span>
+      </button>
     </div>
 
-    <section class="knobs" aria-label="Settings">
-      <h2 class="label-h">Knobs</h2>
-      <div class="row">
-        <span class="row-name">Letters</span>
-        <div class="choices" id="charsetChoices" role="group" aria-label="Character set">
-          <button type="button" data-v="parts">By body part</button>
-          <button type="button" data-v="classic">Classic</button>
-          <button type="button" data-v="blocks">Blocks</button>
-          <button type="button" data-v="binary">01</button>
-          <button type="button" data-v="dots">Dots</button>
-          <button type="button" data-v="phrase">Your words</button>
-        </div>
-      </div>
-      <div class="row" id="phraseRow" hidden>
-        <span class="row-name">Words</span>
-        <input class="phrase" id="phrase" type="text" maxlength="60" value="HELLO FROM THE OTHER SIDE " spellcheck="false">
-      </div>
-      <div class="row">
-        <span class="row-name">Paint</span>
-        <div class="choices" id="colourChoices" role="group" aria-label="Colour by">
-          <button type="button" data-v="parts">By body part</button>
-          <button type="button" data-v="ink">One ink</button>
-          <button type="button" data-v="camera">Camera colour</button>
-        </div>
-      </div>
-      <div class="row">
-        <span class="row-name">Paper</span>
-        <div class="swatches" id="themeChoices" role="group" aria-label="Colour theme"></div>
-      </div>
-      <div class="row">
-        <span class="row-name">Room</span>
-        <div class="choices" id="bgChoices" role="group" aria-label="Background">
-          <button type="button" data-v="full">Full</button>
-          <button type="button" data-v="thin">Thin</button>
-          <button type="button" data-v="off">Gone</button>
-        </div>
-      </div>
-      <div class="row">
-        <span class="row-name">Extras</span>
-        <div class="choices">
-          <button type="button" id="edgesBtn" aria-pressed="false">Edges</button>
-          <button type="button" id="mirrorBtn" aria-pressed="true">Mirror</button>
-          <button type="button" id="bonesBtn" aria-pressed="true">Hand bones</button>
-        </div>
-      </div>
-      <div class="row sliders">
-        <label class="slider"><span class="row-name">Detail <b id="colsOut">110</b></span>
-          <input type="range" id="cols" min="40" max="180" step="2" value="110"></label>
-        <label class="slider"><span class="row-name">Punch <b id="contrastOut">1.3</b></span>
-          <input type="range" id="contrast" min="0.6" max="2.6" step="0.1" value="1.3"></label>
-      </div>
-    </section>
+    <div class="snap-wrap">
+      <button class="btn-blue btn-snap" id="snap" type="button" disabled><span class="tape" aria-hidden="true"></span>snap it now</button>
+      <p class="snap-hint">or hold up ✌ and count to three</p>
+    </div>
   </section>
 
-  <aside class="side">
-    <section class="card card-sees">
-      <h2 class="label-h">What the AI sees</h2>
-      <p class="card-note">A body-part segmenter labels every pixel. Each part gets its own letters.</p>
-      <div class="sees">
+  <aside class="garden">
+    <div class="sign-board">
+      <span class="label-yellow paper">the AI is watching</span>
+    </div>
+    <div class="soil">
+      <section class="note paper note-sees">
+        <i class="pin yellow" aria-hidden="true"></i>
+        <h2 class="note-h">what it sees</h2>
+        <p class="note-small">A body-part segmenter labels every pixel. Each part gets its own letters.</p>
         <canvas id="maskView" width="64" height="48" aria-label="Segmentation mask"></canvas>
         <ul class="parts" id="parts"></ul>
-      </div>
-      <p class="model-line" id="segLine">segmenter: asleep</p>
-    </section>
-
-    <section class="card card-hands">
-      <h2 class="label-h">Hand signs</h2>
-      <div class="now-sign">
-        <span class="now-emoji" id="signEmoji">·</span>
-        <div>
-          <p class="now-name" id="signName">No hand yet</p>
-          <p class="now-score" id="signScore">hold a sign up to the camera</p>
+        <p class="model-line" id="segLine">segmenter: asleep</p>
+      </section>
+      <section class="note paper note-hands">
+        <i class="pin blue" aria-hidden="true"></i>
+        <h2 class="note-h">your hand says</h2>
+        <div class="now-sign">
+          <span class="now-emoji" id="signEmoji">·</span>
+          <div>
+            <p class="now-name" id="signName">no hand yet</p>
+            <p class="now-score" id="signScore">hold a sign up to the camera</p>
+          </div>
         </div>
-      </div>
-      <div class="hold"><i id="holdBar"></i></div>
-      <ul class="signs" id="signs"></ul>
-      <p class="model-line" id="handLine">recognizer: asleep</p>
-    </section>
-
-    <section class="card card-snaps">
-      <h2 class="label-h">Snaps</h2>
-      <p class="card-note" id="snapsEmpty">Press Snap! or hold up ✌ for three seconds.</p>
-      <ol class="strip" id="strip"></ol>
-    </section>
+        <div class="hold"><i id="holdBar"></i></div>
+        <p class="note-small">Keep a sign still for a moment to use it. The chain on top lists them all.</p>
+        <p class="model-line" id="handLine">recognizer: asleep</p>
+      </section>
+    </div>
   </aside>
+
+  <section class="card knobs paper" aria-label="Settings">
+    <i class="tape-corner" aria-hidden="true"></i>
+    <h2 class="hand-h">knobs</h2>
+    <div class="row">
+      <span class="row-name">letters</span>
+      <div class="choices" id="charsetChoices" role="group" aria-label="Character set">
+        <button type="button" data-v="parts">by body part</button>
+        <button type="button" data-v="classic">classic</button>
+        <button type="button" data-v="blocks">blocks</button>
+        <button type="button" data-v="binary">0 1</button>
+        <button type="button" data-v="dots">dots</button>
+        <button type="button" data-v="phrase">your words</button>
+      </div>
+    </div>
+    <div class="row" id="phraseRow" hidden>
+      <span class="row-name">words</span>
+      <input class="phrase" id="phrase" type="text" maxlength="60" value="HELLO FROM THE OTHER SIDE " spellcheck="false">
+    </div>
+    <div class="row">
+      <span class="row-name">paint</span>
+      <div class="choices" id="colourChoices" role="group" aria-label="Colour by">
+        <button type="button" data-v="parts">by body part</button>
+        <button type="button" data-v="ink">one ink</button>
+        <button type="button" data-v="camera">camera colour</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="row-name">paper</span>
+      <div class="swatches" id="themeChoices" role="group" aria-label="Colour theme"></div>
+    </div>
+    <div class="row">
+      <span class="row-name">room</span>
+      <div class="choices" id="bgChoices" role="group" aria-label="Background">
+        <button type="button" data-v="full">full</button>
+        <button type="button" data-v="thin">thin</button>
+        <button type="button" data-v="off">gone</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="row-name">extras</span>
+      <div class="choices">
+        <button type="button" id="edgesBtn" aria-pressed="false">edges</button>
+        <button type="button" id="mirrorBtn" aria-pressed="true">mirror</button>
+        <button type="button" id="bonesBtn" aria-pressed="true">hand bones</button>
+      </div>
+    </div>
+    <div class="row sliders">
+      <label class="slider"><span class="row-name">detail <b id="colsOut">110</b></span>
+        <input type="range" id="cols" min="40" max="180" step="2" value="110"></label>
+      <label class="slider"><span class="row-name">punch <b id="contrastOut">1.3</b></span>
+        <input type="range" id="contrast" min="0.6" max="2.6" step="0.1" value="1.3"></label>
+    </div>
+  </section>
 </main>
 
-<footer class="foot">
-  <p>Made by <a href="https://github.com/naenalie">naenalie</a> · models by <a href="https://ai.google.dev/edge/mediapipe/solutions/guide">MediaPipe</a> · <a href="https://github.com/naenalie/ascii-mirror">source</a></p>
+<section class="line-wrap" aria-label="Snapshots">
+  <svg class="clothesline" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q500 60 1000 8"/></svg>
+  <p class="snaps-empty" id="snapsEmpty">your snaps hang here</p>
+  <ol class="strip" id="strip"></ol>
+</section>
+
+<footer class="grass">
+  <svg class="bushes" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V50c30-30 70-30 90 0 20-26 60-26 80 4 40-40 100-30 110 6 30-24 70-20 80 6 26-20 60-14 70 10 40-34 110-30 120 4 30-24 70-18 80 6 30-30 90-30 100 4 20-20 60-18 70 6 40-36 110-30 120 0 30-26 80-20 90 6 30-30 80-26 96 4 20-20 60-20 70 4 40-30 100-26 114 2V80z"/></svg>
+  <p>made by <a href="https://github.com/naenalie">naenalie</a> · models by <a href="https://ai.google.dev/edge/mediapipe/solutions/guide">MediaPipe</a> · <a href="https://github.com/naenalie/ascii-mirror">source code</a></p>
 </footer>
 
-<script type="module" src="js/app.js?v=1"></script>
+<script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>
