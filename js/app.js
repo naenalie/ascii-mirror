@@ -2,7 +2,7 @@ import {
   CLASSES, RAMPS, PART_RAMPS, GESTURES, HAND_BONES, FINGER_TIPS,
   gridSize, buildGrid, classShare, line, toText, GestureHold,
 } from './ascii-core.js';
-import { createSegmenter, createHands, segment, recognize } from './ai.js?v=4';
+import { createSegmenter, createHands, segment, recognize } from './ai.js?v=5';
 
 const $ = id => document.getElementById(id);
 
@@ -129,7 +129,8 @@ function showLoading(what, p) {
   $('loadingNum').textContent = `${Math.round(p * 100)}%`;
 }
 async function ensureModels() {
-  if (seg) return;
+  if (seg || noAI) return;
+  if (!hasWebGL()) { turnAIOff(new Error('no WebGL2')); return; }
   if (!loadingModels) {
     loadingModels = (async () => {
       $('intro').hidden = true;
@@ -219,13 +220,24 @@ function setFrozen(on) {
 
 // ---------- main loop ----------
 let loopErr = 0, stage = '';
+let noAI = ''; // set when the browser can't run the models; we then draw plain ASCII
 function loop(now) {
   requestAnimationFrame(loop);
-  if (state.frozen || !seg) return;
+  if (state.frozen || (!seg && !noAI)) return;
   try { step(now); } catch (e) {
     if (loopErr++ < 3) console.error(e);
     $('perf').textContent = `trouble in ${stage}: ${String(e.message || e).slice(0, 80)}`;
   }
+}
+function turnAIOff(e) {
+  console.error(e);
+  noAI = 'This browser can\'t run the AI models (it needs WebGL). Showing plain ASCII instead.';
+  $('segLine').textContent = noAI;
+  $('handLine').textContent = 'hand signs are off in this browser';
+  lastHand = { name: 'None', score: 0, landmarks: [] };
+}
+function hasWebGL() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 function step(now) {
   if (!image && video.readyState < 2) return;
@@ -244,10 +256,14 @@ function step(now) {
   // 2. AI: body parts every frame, hands every other frame
   let t0 = performance.now();
   stage = 'segmenter';
-  const mask = segment(seg, work, ts);
+  let mask = null;
+  if (!noAI) {
+    try { mask = segment(seg, work, ts); }
+    catch (e) { turnAIOff(e); }
+  }
   stage = 'drawing';
   segMs = segMs * 0.85 + (performance.now() - t0) * 0.15;
-  if (hands && frame % 2 === 0) {
+  if (hands && !noAI && frame % 2 === 0) {
     t0 = performance.now();
     try { lastHand = recognize(hands, work, ts); } catch (e) { console.warn(e); }
     handMs = handMs * 0.85 + (performance.now() - t0) * 0.15;
@@ -271,14 +287,15 @@ function step(now) {
     }
   }
 
-  draw(rgb, cls, cols, rows);
-  updateSide(cls, cols, rows, now);
+  draw(rgb, mask ? cls : null, cols, rows);
+  updateSide(mask ? cls : null, cols, rows, now);
 }
 
 function draw(rgb, cls, cols, rows) {
   const theme = THEMES[state.theme];
   const ramp = RAMPS[state.charset] || RAMPS.classic;
-  const mode = state.charset === 'parts' || state.charset === 'phrase' ? state.charset : 'ramp';
+  let mode = state.charset === 'parts' || state.charset === 'phrase' ? state.charset : 'ramp';
+  if (!cls && mode === 'parts') mode = 'ramp';
   const { chars } = buildGrid({
     rgb, cls, cols, rows, mode, ramp, invert: theme.invert,
     toneOpts: { contrast: state.contrast }, background: state.background,
@@ -288,7 +305,7 @@ function draw(rgb, cls, cols, rows) {
   for (let i = 0; i < cols * rows; i++) {
     if (state.colour === 'ink') colors[i] = theme.ink;
     else if (state.colour === 'camera') colors[i] = cameraColour(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], theme.invert);
-    else colors[i] = theme.parts[CLASSES[cls[i]]] || theme.ink;
+    else colors[i] = (cls && theme.parts[CLASSES[cls[i]]]) || theme.ink;
   }
   // hand skeleton drawn with characters (Bresenham lines between landmarks)
   if (state.bones && lastHand.landmarks?.length) {
@@ -367,6 +384,7 @@ function updateSide(cls, cols, rows, now) {
   $('perf').textContent = `${fps.toFixed(0)} fps · ${segMs.toFixed(0)}+${handMs.toFixed(0)} ms`;
 
   const theme = THEMES[state.theme];
+  if (!cls) { $('perf').textContent = `${fps.toFixed(0)} fps · plain ASCII`; return; }
   const share = classShare(cls);
   for (const li of $('parts').children) {
     const k = CLASSES.indexOf(li.dataset.c), p = share[k] || 0;
