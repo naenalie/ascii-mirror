@@ -22,13 +22,13 @@ export const PART_RAMPS = {
 };
 
 export const GESTURES = {
-  Open_Palm: 'next charset',
-  Thumb_Up: 'next colours',
-  Thumb_Down: 'previous colours',
-  Closed_Fist: 'freeze frame',
-  Victory: 'snapshot',
-  Pointing_Up: 'edges on / off',
-  ILoveYou: 'background on / off',
+  Open_Palm: 'huruf berikutnya',
+  Thumb_Up: 'warna berikutnya',
+  Thumb_Down: 'warna sebelumnya',
+  Closed_Fist: 'bekukan gambar',
+  Victory: 'jepret',
+  Pointing_Up: 'garis tepi nyala / mati',
+  ILoveYou: 'latar nyala / mati',
 };
 
 // Rows that keep the picture's shape when a glyph is `charAspect` (width / height).

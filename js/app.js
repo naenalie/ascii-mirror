@@ -1,7 +1,7 @@
 import {
   CLASSES, RAMPS, PART_RAMPS, GESTURES, HAND_BONES, FINGER_TIPS,
   gridSize, buildGrid, classShare, line, toText, GestureHold,
-} from './ascii-core.js';
+} from './ascii-core.js?v=2';
 import { createSegmenter, createHands, segment, recognize } from './ai.js?v=5';
 
 const $ = id => document.getElementById(id);
@@ -11,11 +11,11 @@ const CREAM = '#fdf6c8', BUTTER = '#f4e389', PINK = '#ff95a5', LETTUCE = '#92b16
 const THEMES = [
   { id: 'matcha', name: 'Matcha', bg: DEEP, invert: false, ink: BUTTER, overlay: PINK,
     parts: { background: FOREST, hair: LETTUCE, body: BUTTER, face: PINK, clothes: CREAM, other: '#c4dd8c' } },
-  { id: 'strawberry', name: 'Strawberry', bg: PINK, invert: true, ink: DEEP, overlay: CREAM,
+  { id: 'strawberry', name: 'Stroberi', bg: PINK, invert: true, ink: DEEP, overlay: CREAM,
     parts: { background: '#ffd3d9', hair: DEEP, body: '#2d5a3f', face: DEEP, clothes: '#1d4a30', other: '#5f7f34' } },
-  { id: 'butter', name: 'Butter', bg: CREAM, invert: true, ink: FOREST, overlay: '#e8667d',
+  { id: 'butter', name: 'Mentega', bg: CREAM, invert: true, ink: FOREST, overlay: '#e8667d',
     parts: { background: '#e9dc94', hair: DEEP, body: FOREST, face: '#e8667d', clothes: '#6f8f3f', other: '#d9a400' } },
-  { id: 'lettuce', name: 'Lettuce', bg: FOREST, invert: false, ink: CREAM, overlay: BUTTER,
+  { id: 'lettuce', name: 'Selada', bg: FOREST, invert: false, ink: CREAM, overlay: BUTTER,
     parts: { background: '#5b8a6c', hair: BUTTER, body: CREAM, face: PINK, clothes: '#c4dd8c', other: BUTTER } },
 ];
 const CHARSETS = ['parts', 'classic', 'blocks', 'binary', 'dots', 'phrase'];
@@ -23,12 +23,16 @@ const SIGN_EMOJI = {
   Open_Palm: '✋', Thumb_Up: '👍', Thumb_Down: '👎', Closed_Fist: '✊',
   Victory: '✌', Pointing_Up: '☝', ILoveYou: '🤟', None: '·',
 };
-const PART_NAMES = { background: 'Room', hair: 'Hair', body: 'Skin', face: 'Face', clothes: 'Clothes', other: 'Extras' };
+const PART_NAMES = { background: 'Latar', hair: 'Rambut', body: 'Kulit', face: 'Wajah', clothes: 'Baju', other: 'Lainnya' };
+const SIGN_NAMES = {
+  Open_Palm: 'telapak terbuka', Thumb_Up: 'jempol', Thumb_Down: 'jempol ke bawah', Closed_Fist: 'kepalan',
+  Victory: 'peace', Pointing_Up: 'telunjuk', ILoveYou: 'i love you',
+};
 
 const state = {
   charset: 'parts', colour: 'parts', theme: 0, background: 'thin',
   edges: false, mirror: true, bones: true, cols: innerWidth < 700 ? 64 : 110, contrast: 1.3,
-  phrase: 'HELLO FROM THE OTHER SIDE ', frozen: false, running: false,
+  phrase: 'HALO DARI SISI LAIN ', frozen: false, running: false,
 };
 
 // ---------- elements ----------
@@ -134,23 +138,23 @@ async function ensureModels() {
   if (!loadingModels) {
     loadingModels = (async () => {
       $('intro').hidden = true;
-      showLoading('Waking up the body-part segmenter', 0);
-      const s = await createSegmenter(p => showLoading('Downloading the body-part segmenter (16 MB)', p));
+      showLoading('Membangunkan model bagian tubuh', 0);
+      const s = await createSegmenter(p => showLoading('Mengunduh model bagian tubuh (16 MB)', p));
       seg = s.task;
-      $('segLine').textContent = `selfie multiclass segmenter · ${s.delegate}`;
-      showLoading('Downloading the hand-sign recognizer (8 MB)', 0);
+      $('segLine').textContent = `pemisah tubuh multikelas · ${s.delegate}`;
+      showLoading('Mengunduh pengenal isyarat tangan (8 MB)', 0);
       if (new URLSearchParams(location.search).get('hands') !== '0') try {
-        const h = await createHands(p => showLoading('Downloading the hand-sign recognizer (8 MB)', p));
+        const h = await createHands(p => showLoading('Mengunduh pengenal isyarat tangan (8 MB)', p));
         hands = h.task;
-        $('handLine').textContent = `gesture recognizer · ${h.delegate}`;
+        $('handLine').textContent = `pengenal isyarat · ${h.delegate}`;
       } catch (e) {
         console.error(e);
-        $('handLine').textContent = 'recognizer failed to load, signs are off';
+        $('handLine').textContent = 'pengenal gagal dimuat, isyarat dimatikan';
       }
       $('loading').hidden = true;
     })().catch(e => {
       loadingModels = null;
-      showError(`The models could not load: ${e.message || e}. Check your connection and try again.`);
+      showError(`Model gagal dimuat: ${e.message || e}. Cek koneksi lalu coba lagi.`);
       throw e;
     });
   }
@@ -178,12 +182,12 @@ async function startCamera() {
     stream = s; video.srcObject = s; await video.play();
     setMirror(true);
     await ensureModels();
-    begin('LIVE');
+    begin('LANGSUNG');
   } catch (e) {
     console.error(e);
-    if (e?.name === 'NotAllowedError') showError('The camera was blocked. Allow it in the address bar, or use a photo or video instead.');
-    else if (e?.name === 'NotFoundError') showError('No camera found here. Try a photo or video instead.');
-    else if (!seg) { /* message already shown */ } else showError(`Camera trouble: ${e.message || e}`);
+    if (e?.name === 'NotAllowedError') showError('Kamera diblokir. Izinkan lewat bilah alamat, atau pakai foto atau video saja.');
+    else if (e?.name === 'NotFoundError') showError('Tidak ada kamera di sini. Coba pakai foto atau video.');
+    else if (!seg) { /* message already shown */ } else showError(`Kamera bermasalah: ${e.message || e}`);
   }
 }
 async function startFile(file) {
@@ -197,8 +201,8 @@ async function startFile(file) {
     }
     setMirror(false);
     await ensureModels();
-    begin(file.type.startsWith('video/') ? 'VIDEO' : 'PHOTO');
-  } catch (e) { console.error(e); if (seg) showError(`That file did not open: ${e.message || e}`); }
+    begin(file.type.startsWith('video/') ? 'VIDEO' : 'FOTO');
+  } catch (e) { console.error(e); if (seg) showError(`File itu gagal dibuka: ${e.message || e}`); }
 }
 function setMirror(on) { state.mirror = on; $('mirrorBtn').setAttribute('aria-pressed', String(on)); }
 function srcSize() {
@@ -215,7 +219,7 @@ function begin(tag) {
 function setFrozen(on) {
   state.frozen = on;
   $('freeze').setAttribute('aria-pressed', String(on));
-  $('freezeText').textContent = on ? 'frozen' : 'freeze';
+  $('freezeText').textContent = on ? 'beku' : 'bekukan';
 }
 
 // ---------- main loop ----------
@@ -226,14 +230,14 @@ function loop(now) {
   if (state.frozen || (!seg && !noAI)) return;
   try { step(now); } catch (e) {
     if (loopErr++ < 3) console.error(e);
-    $('perf').textContent = `trouble in ${stage}: ${String(e.message || e).slice(0, 80)}`;
+    $('perf').textContent = `masalah di ${stage}: ${String(e.message || e).slice(0, 80)}`;
   }
 }
 function turnAIOff(e) {
   console.error(e);
-  noAI = 'This browser can\'t run the AI models (it needs WebGL). Showing plain ASCII instead.';
+  noAI = 'Browser ini tidak bisa menjalankan model AI (butuh WebGL). Yang tampil ASCII biasa.';
   $('segLine').textContent = noAI;
-  $('handLine').textContent = 'hand signs are off in this browser';
+  $('handLine').textContent = 'isyarat tangan mati di browser ini';
   lastHand = { name: 'None', score: 0, landmarks: [] };
 }
 function hasWebGL() {
@@ -255,13 +259,13 @@ function step(now) {
 
   // 2. AI: body parts every frame, hands every other frame
   let t0 = performance.now();
-  stage = 'segmenter';
+  stage = 'pemisah tubuh';
   let mask = null;
   if (!noAI) {
     try { mask = segment(seg, work, ts); }
     catch (e) { turnAIOff(e); }
   }
-  stage = 'drawing';
+  stage = 'menggambar';
   segMs = segMs * 0.85 + (performance.now() - t0) * 0.15;
   if (hands && !noAI && frame % 2 === 0) {
     t0 = performance.now();
@@ -384,7 +388,7 @@ function updateSide(cls, cols, rows, now) {
   $('perf').textContent = `${fps.toFixed(0)} fps · ${segMs.toFixed(0)}+${handMs.toFixed(0)} ms`;
 
   const theme = THEMES[state.theme];
-  if (!cls) { $('perf').textContent = `${fps.toFixed(0)} fps · plain ASCII`; return; }
+  if (!cls) { $('perf').textContent = `${fps.toFixed(0)} fps · ASCII biasa`; return; }
   const share = classShare(cls);
   for (const li of $('parts').children) {
     const k = CLASSES.indexOf(li.dataset.c), p = share[k] || 0;
@@ -407,8 +411,8 @@ function updateSide(cls, cols, rows, now) {
   // current sign
   const name = lastHand.name, has = name && name !== 'None';
   $('signEmoji').textContent = SIGN_EMOJI[has ? name : 'None'] || '·';
-  $('signName').textContent = has ? name.replace('_', ' ') : (lastHand.landmarks?.length ? 'hand, no sign' : 'no hand yet');
-  $('signScore').textContent = has ? `${Math.round(lastHand.score * 100)}% sure · ${GESTURES[name] || ''}` : 'hold a sign up to the camera';
+  $('signName').textContent = has ? (SIGN_NAMES[name] || name.replace('_', ' ')) : (lastHand.landmarks?.length ? 'ada tangan, belum ada isyarat' : 'belum ada tangan');
+  $('signScore').textContent = has ? `${Math.round(lastHand.score * 100)}% yakin · ${GESTURES[name] || ''}` : 'angkat isyarat ke kamera';
   for (const li of $('signs').children) li.classList.toggle('on', li.dataset.g === name);
 }
 
@@ -464,11 +468,11 @@ function takeSnap() {
   const capY = out.height - cap / 2 - 4;
   c.textBaseline = 'middle';
   c.font = `40px "Rubik Mono One", sans-serif`;
-  c.fillStyle = DEEP; c.fillText('ASCII MIRROR', pad + 3, capY + 4);
-  c.fillStyle = CREAM; c.fillText('ASCII MIRROR', pad, capY);
+  c.fillStyle = DEEP; c.fillText('CERMIN ASCII', pad + 3, capY + 4);
+  c.fillStyle = CREAM; c.fillText('CERMIN ASCII', pad, capY);
   c.font = `800 18px ${FONT}`; c.textAlign = 'right'; c.fillStyle = DEEP;
   const d = new Date();
-  c.fillText(`no.${String(++snapsCount).padStart(2, '0')} · ${d.toLocaleDateString('en-GB')} · ${g.cols}x${g.rows}`, out.width - pad, capY);
+  c.fillText(`no.${String(++snapsCount).padStart(2, '0')} · ${d.toLocaleDateString('id-ID')} · ${g.cols}x${g.rows}`, out.width - pad, capY);
 
   const text = toText(g.chars, g.cols, g.rows);
   out.toBlob(blob => addSnap(blob, text, snapsCount), 'image/png');
@@ -482,7 +486,7 @@ function addSnap(blob, text, n) {
   const txt = URL.createObjectURL(new Blob([text + '\n'], { type: 'text/plain' }));
   const li = document.createElement('li');
   li.style.setProperty('--tilt', `${(n % 2 ? -1 : 1) * (1 + (n % 3))}deg`);
-  li.innerHTML = `<img src="${png}" alt="Snapshot ${n}"><div class="snap-acts">`
+  li.innerHTML = `<img src="${png}" alt="Jepretan ${n}"><div class="snap-acts">`
     + `<a class="dl" href="${png}" download="ascii-mirror-${n}.png">PNG</a>`
     + `<a class="dl" href="${txt}" download="ascii-mirror-${n}.txt">TXT</a></div>`;
   $('strip').prepend(li);
@@ -494,7 +498,7 @@ async function init() {
   ctx.font = `800 100px ${FONT}`;
   cellW = ctx.measureText('M').width / 100 || 0.6;
   renderParts(); renderSigns(); setTheme(0);
-  $('dateText').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
+  $('dateText').textContent = new Date().toLocaleDateString('id-ID', { month: 'short', day: 'numeric' }).toUpperCase();
   // empty screen pattern so the frame is not blank before the camera starts
   const cols = state.cols, rows = Math.round(cols * 0.75 * cellW);
   const rgb = new Uint8Array(cols * rows * 3);

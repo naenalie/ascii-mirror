@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ASCII Mirror · your webcam, typed out by two tiny AI models</title>
-<meta name="description" content="Your webcam turned into live ASCII art. A body-part segmenter and a hand-sign recognizer run in the browser and pick the letters.">
+<title>Cermin ASCII · kamera kamu diketik jadi huruf oleh dua model AI mungil</title>
+<meta name="description" content="Kamera kamu jadi seni ASCII secara langsung. Model pemisah bagian tubuh dan pengenal isyarat tangan berjalan di browser dan memilih hurufnya.">
 <meta name="theme-color" content="#ff95a5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 59.9,26 83.9,16.1 74,40.1 98,50 74,59.9 83.9,83.9 59.9,74 50,98 40.1,74 16.1,83.9 26,59.9 2,50 26,40.1 16.1,16.1 40.1,26' fill='%23ff95a5' stroke='%2304270f' stroke-width='5'/%3E%3Ctext x='50' y='64' font-family='monospace' font-size='40' font-weight='700' text-anchor='middle' fill='%2304270f'%3E@%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Unbounded:wght@400;600;800&family=Caveat+Brush&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 
@@ -47,44 +47,61 @@
       <path d="M50 61 q-5 7 -11 3 M50 61 q5 7 11 3" fill="none"/>
     </g>
   </symbol>
+  <!-- naenalie's koala (shared across the projects), in matcha colours -->
+  <symbol id="koala" viewBox="0 0 64 64">
+    <g stroke="#04270f" stroke-width="2.5" stroke-linejoin="round">
+      <circle cx="13" cy="22" r="11" fill="#92b163"/>
+      <circle cx="51" cy="22" r="11" fill="#92b163"/>
+      <circle cx="14" cy="23" r="5.5" fill="#ff95a5" stroke="none"/>
+      <circle cx="50" cy="23" r="5.5" fill="#ff95a5" stroke="none"/>
+      <ellipse cx="32" cy="36" rx="20" ry="18" fill="#c4dd8c"/>
+    </g>
+    <ellipse cx="32" cy="38" rx="6" ry="7.5" fill="#04270f"/>
+    <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#fdf6c8" opacity=".8"/>
+    <circle cx="22.5" cy="33" r="2.4" fill="#04270f"/>
+    <circle cx="41.5" cy="33" r="2.4" fill="#04270f"/>
+    <ellipse cx="19" cy="41" rx="3.4" ry="2.2" fill="#ff95a5"/>
+    <ellipse cx="45" cy="41" rx="3.4" ry="2.2" fill="#ff95a5"/>
+    <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#04270f" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
 </svg>
 
 <header class="banner">
   <div class="logo">
     <svg class="cloud" viewBox="0 0 400 220" aria-hidden="true"><path d="M70 60 C70 22 120 8 150 30 C170 4 230 4 250 30 C280 6 336 20 334 62 C380 66 396 120 362 146 C384 188 330 214 296 192 C276 222 214 222 196 198 C170 222 112 220 100 190 C56 206 16 178 34 144 C2 126 12 72 70 60 Z" /></svg>
     <svg class="logo-buddy" aria-hidden="true"><use href="#buddy"/></svg>
-    <h1 class="wordmark">ASCII<br>mirror</h1>
+    <h1 class="wordmark">cermin<br>ASCII</h1>
   </div>
   <div class="banner-side">
-    <p class="say">your camera,<br>typed out in letters!</p>
-    <div class="badge"><svg aria-hidden="true"><use href="#burst12"/></svg><span>nothing<br>gets<br>uploaded</span></div>
-    <p class="open">open <span id="dateText">today</span></p>
+    <p class="say">kamera kamu,<br>diketik jadi huruf!</p>
+    <div class="badge"><svg aria-hidden="true"><use href="#burst12"/></svg><span>nggak<br>ada yang<br>diunggah</span></div>
+    <p class="open">buka <span id="dateText">hari ini</span></p>
   </div>
 </header>
 
-<nav class="signs-row" aria-label="Hand signs the AI understands">
-  <p class="row-label">show me a sign</p>
+<nav class="signs-row" aria-label="Isyarat tangan yang dipahami AI">
+  <p class="row-label">kasih aku isyarat</p>
   <ol class="signs" id="signs"></ol>
 </nav>
 
 <main class="board">
   <section class="stage">
     <div class="stage-head">
-      <h2>say cheese,<br>in letters</h2>
-      <span class="pill" id="liveTag">off</span>
+      <h2>bilang cheese,<br>pakai huruf</h2>
+      <span class="pill" id="liveTag">mati</span>
     </div>
     <div class="screen" id="screen">
-      <canvas id="ascii" aria-label="ASCII picture of the camera"></canvas>
+      <canvas id="ascii" aria-label="Gambar ASCII dari kamera"></canvas>
       <div class="intro" id="intro">
-        <p class="intro-big">turn the camera on and watch yourself turn into text</p>
+        <p class="intro-big">nyalakan kamera dan lihat dirimu berubah jadi teks</p>
         <div class="intro-actions">
-          <button type="button" class="btn btn-deep" id="startCam">turn on camera</button>
-          <label class="btn btn-butter">use a photo or video<input type="file" id="fileIn" accept="image/*,video/*" hidden></label>
+          <button type="button" class="btn btn-deep" id="startCam">nyalakan kamera</button>
+          <label class="btn btn-butter">pakai foto atau video<input type="file" id="fileIn" accept="image/*,video/*" hidden></label>
         </div>
-        <p class="intro-small">The first start downloads about 40 MB of model files. After that, the camera picture never leaves this page.</p>
+        <p class="intro-small">Pertama kali mulai, browser mengunduh sekitar 40 MB file model. Setelah itu, gambar kamera tidak pernah keluar dari halaman ini.</p>
       </div>
       <div class="loading" id="loading" hidden>
-        <p class="loading-what" id="loadingWhat">waking up the models</p>
+        <p class="loading-what" id="loadingWhat">membangunkan model</p>
         <div class="loading-bar"><i id="loadingBar"></i></div>
         <p class="loading-num" id="loadingNum">0%</p>
       </div>
@@ -93,107 +110,107 @@
       <span class="perf" id="perf">— fps</span>
     </div>
     <div class="controls">
-      <button type="button" class="btn btn-cream" id="useCam">camera</button>
-      <label class="btn btn-cream">photo or video<input type="file" id="fileIn2" accept="image/*,video/*" hidden></label>
-      <button type="button" class="btn btn-cream" id="freeze" disabled><span id="freezeText">freeze</span></button>
+      <button type="button" class="btn btn-cream" id="useCam">kamera</button>
+      <label class="btn btn-cream">foto atau video<input type="file" id="fileIn2" accept="image/*,video/*" hidden></label>
+      <button type="button" class="btn btn-cream" id="freeze" disabled><span id="freezeText">bekukan</span></button>
       <button type="button" class="snap" id="snap" disabled>
-        <svg aria-hidden="true"><use href="#burst10"/></svg><span>snap!</span>
+        <svg aria-hidden="true"><use href="#burst10"/></svg><span>jepret!</span>
       </button>
     </div>
-    <p class="bubble">or hold up ✌ and I'll count to three</p>
+    <p class="bubble">atau angkat ✌ dan aku hitung sampai tiga</p>
   </section>
 
   <aside class="brain">
     <div class="brain-head">
-      <h2>the AI is<br>watching</h2>
+      <h2>AI-nya lagi<br>ngintip</h2>
       <svg class="brain-buddy" aria-hidden="true"><use href="#buddy"/></svg>
     </div>
     <div class="sees">
-      <h3>what it sees</h3>
-      <p class="note">A body-part segmenter labels every pixel. Each part gets its own letters.</p>
-      <canvas class="mask" id="maskView" aria-label="Segmentation mask"></canvas>
+      <h3>yang dia lihat</h3>
+      <p class="note">Model pemisah bagian tubuh memberi label ke setiap piksel. Tiap bagian dapat hurufnya sendiri.</p>
+      <canvas class="mask" id="maskView" aria-label="Masker segmentasi"></canvas>
       <ul class="parts" id="parts"></ul>
-      <p class="model-line" id="segLine">segmenter: asleep</p>
+      <p class="model-line" id="segLine">pemisah tubuh: tidur</p>
     </div>
     <div class="hand">
-      <h3>your hand says</h3>
+      <h3>kata tanganmu</h3>
       <div class="hand-now">
         <span class="now-emoji" id="signEmoji">·</span>
         <div>
-          <p class="now-name" id="signName">no hand yet</p>
-          <p class="now-score" id="signScore">hold a sign up to the camera</p>
+          <p class="now-name" id="signName">belum ada tangan</p>
+          <p class="now-score" id="signScore">angkat isyarat ke kamera</p>
         </div>
       </div>
       <div class="hold"><i id="holdBar"></i></div>
-      <p class="note">Keep a sign still for a moment to use it.</p>
-      <p class="model-line" id="handLine">recognizer: asleep</p>
+      <p class="note">Tahan isyarat sebentar supaya dipakai.</p>
+      <p class="model-line" id="handLine">pengenal tangan: tidur</p>
     </div>
   </aside>
 
-  <section class="menu" aria-label="Settings">
-    <h2>the menu</h2>
+  <section class="menu" aria-label="Pengaturan">
+    <h2>daftar menu</h2>
     <div class="menu-cols">
       <div class="row">
-        <span class="row-name">letters</span>
-        <div class="choices" id="charsetChoices" role="group" aria-label="Character set">
-          <button type="button" data-v="parts">by body part</button>
-          <button type="button" data-v="classic">classic</button>
-          <button type="button" data-v="blocks">blocks</button>
+        <span class="row-name">huruf</span>
+        <div class="choices" id="charsetChoices" role="group" aria-label="Set karakter">
+          <button type="button" data-v="parts">per bagian tubuh</button>
+          <button type="button" data-v="classic">klasik</button>
+          <button type="button" data-v="blocks">balok</button>
           <button type="button" data-v="binary">0 1</button>
-          <button type="button" data-v="dots">dots</button>
-          <button type="button" data-v="phrase">your words</button>
+          <button type="button" data-v="dots">titik</button>
+          <button type="button" data-v="phrase">kata-katamu</button>
         </div>
       </div>
       <div class="row" id="phraseRow" hidden>
-        <span class="row-name">your words</span>
-        <input class="phrase" id="phrase" type="text" maxlength="60" value="HELLO FROM THE OTHER SIDE " spellcheck="false">
+        <span class="row-name">kata-katamu</span>
+        <input class="phrase" id="phrase" type="text" maxlength="60" value="HALO DARI SISI LAIN " spellcheck="false">
       </div>
       <div class="row">
-        <span class="row-name">paint</span>
-        <div class="choices" id="colourChoices" role="group" aria-label="Colour by">
-          <button type="button" data-v="parts">by body part</button>
-          <button type="button" data-v="ink">one ink</button>
-          <button type="button" data-v="camera">camera colour</button>
+        <span class="row-name">warna</span>
+        <div class="choices" id="colourChoices" role="group" aria-label="Warnai menurut">
+          <button type="button" data-v="parts">per bagian tubuh</button>
+          <button type="button" data-v="ink">satu tinta</button>
+          <button type="button" data-v="camera">warna kamera</button>
         </div>
       </div>
       <div class="row">
-        <span class="row-name">flavour</span>
-        <div class="choices themes" id="themeChoices" role="group" aria-label="Colour theme"></div>
+        <span class="row-name">rasa</span>
+        <div class="choices themes" id="themeChoices" role="group" aria-label="Tema warna"></div>
       </div>
       <div class="row">
-        <span class="row-name">room</span>
-        <div class="choices" id="bgChoices" role="group" aria-label="Background">
-          <button type="button" data-v="full">full</button>
-          <button type="button" data-v="thin">thin</button>
-          <button type="button" data-v="off">gone</button>
+        <span class="row-name">latar</span>
+        <div class="choices" id="bgChoices" role="group" aria-label="Latar belakang">
+          <button type="button" data-v="full">penuh</button>
+          <button type="button" data-v="thin">tipis</button>
+          <button type="button" data-v="off">hilang</button>
         </div>
       </div>
       <div class="row">
-        <span class="row-name">extras</span>
+        <span class="row-name">tambahan</span>
         <div class="choices">
-          <button type="button" id="edgesBtn">edges</button>
-          <button type="button" id="mirrorBtn">mirror</button>
-          <button type="button" id="bonesBtn">hand bones</button>
+          <button type="button" id="edgesBtn">garis tepi</button>
+          <button type="button" id="mirrorBtn">cermin</button>
+          <button type="button" id="bonesBtn">tulang tangan</button>
         </div>
       </div>
       <div class="row sliders">
         <label><span class="row-name">detail <b id="colsOut">110</b></span>
           <input type="range" id="cols" min="40" max="180" step="2" value="110"></label>
-        <label><span class="row-name">punch <b id="contrastOut">1.3</b></span>
+        <label><span class="row-name">kontras <b id="contrastOut">1.3</b></span>
           <input type="range" id="contrast" min="0.6" max="2.6" step="0.1" value="1.3"></label>
       </div>
     </div>
   </section>
 
-  <section class="stickers" aria-label="Snapshots">
+  <section class="stickers" aria-label="Hasil jepretan">
     <div class="stickers-head">
-      <h2>sticker sheet</h2>
-      <p class="hand-note">every snap lands here as a PNG and a TXT</p>
+      <h2>lembar stiker</h2>
+      <p class="hand-note">tiap jepretan mendarat di sini jadi PNG dan TXT</p>
     </div>
     <div class="sheet">
       <div class="empty" id="snapsEmpty">
         <svg aria-hidden="true"><use href="#cat"/></svg>
-        <p>no snaps yet. press snap! or show a ✌</p>
+        <p>belum ada jepretan. tekan jepret! atau tunjukkan ✌</p>
       </div>
       <ul class="strip" id="strip"></ul>
     </div>
@@ -202,10 +219,14 @@
 
 <footer class="card">
   <svg class="foot-cat" aria-hidden="true"><use href="#cat"/></svg>
-  <p class="foot-name">ASCII mirror</p>
-  <p>made by <a href="https://github.com/naenalie">naenalie</a> · models by <a href="https://ai.google.dev/edge/mediapipe/solutions/guide">MediaPipe</a> · <a href="https://github.com/naenalie/ascii-mirror">source code</a></p>
+  <p class="foot-name">Cermin ASCII</p>
+  <p>dibuat oleh <a href="https://github.com/naenalie">naenalie</a> · model dari <a href="https://ai.google.dev/edge/mediapipe/solutions/guide">MediaPipe</a> · <a href="https://github.com/naenalie/ascii-mirror">kode sumber</a></p>
 </footer>
 
-<script type="module" src="js/app.js?v=6"></script>
+<a class="watermark" href="https://github.com/naenalie" aria-label="naenalie di GitHub">
+  <svg aria-hidden="true"><use href="#koala"/></svg><span>naenalie</span>
+</a>
+
+<script type="module" src="js/app.js?v=7"></script>
 </body>
 </html>
