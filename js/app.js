@@ -6,17 +6,17 @@ import { createSegmenter, createHands, segment, recognize } from './ai.js?v=5';
 
 const $ = id => document.getElementById(id);
 
-// ---------- colour themes (palette from gwen's market-stall reference) ----------
-const INK = '#1c1a33', CREAM = '#f1e7cf';
+// ---------- colour themes (palette from gwen's matcha cafe poster reference) ----------
+const CREAM = '#fdf6c8', BUTTER = '#f4e389', PINK = '#ff95a5', LETTUCE = '#92b163', FOREST = '#346049', DEEP = '#04270f';
 const THEMES = [
-  { id: 'night', name: 'Night market', bg: INK, invert: false, ink: '#e5a300', overlay: '#f1e7cf',
-    parts: { background: '#3b4290', hair: '#a6af32', body: '#e5a300', face: '#ee7302', clothes: CREAM, other: '#b81817' } },
-  { id: 'paper', name: 'Paper', bg: CREAM, invert: true, ink: '#293379', overlay: '#b81817',
-    parts: { background: '#a6af32', hair: '#293379', body: '#ee7302', face: '#b81817', clothes: '#607829', other: '#e5a300' } },
-  { id: 'crate', name: 'Blue crate', bg: '#293379', invert: false, ink: CREAM, overlay: '#fff4d6',
-    parts: { background: '#607829', hair: '#a6af32', body: '#ee7302', face: '#e5a300', clothes: CREAM, other: '#b81817' } },
-  { id: 'tomato', name: 'Tomato', bg: '#b81817', invert: false, ink: '#e5a300', overlay: CREAM,
-    parts: { background: '#ee7302', hair: INK, body: CREAM, face: '#e5a300', clothes: '#293379', other: '#a6af32' } },
+  { id: 'matcha', name: 'Matcha', bg: DEEP, invert: false, ink: BUTTER, overlay: PINK,
+    parts: { background: FOREST, hair: LETTUCE, body: BUTTER, face: PINK, clothes: CREAM, other: '#c4dd8c' } },
+  { id: 'strawberry', name: 'Strawberry', bg: PINK, invert: true, ink: DEEP, overlay: CREAM,
+    parts: { background: '#ffd3d9', hair: DEEP, body: '#2d5a3f', face: DEEP, clothes: '#1d4a30', other: '#5f7f34' } },
+  { id: 'butter', name: 'Butter', bg: CREAM, invert: true, ink: FOREST, overlay: '#e8667d',
+    parts: { background: '#e9dc94', hair: DEEP, body: FOREST, face: '#e8667d', clothes: '#6f8f3f', other: '#d9a400' } },
+  { id: 'lettuce', name: 'Lettuce', bg: FOREST, invert: false, ink: CREAM, overlay: BUTTER,
+    parts: { background: '#5b8a6c', hair: BUTTER, body: CREAM, face: PINK, clothes: '#c4dd8c', other: BUTTER } },
 ];
 const CHARSETS = ['parts', 'classic', 'blocks', 'binary', 'dots', 'phrase'];
 const SIGN_EMOJI = {
@@ -116,7 +116,7 @@ function renderParts() {
 }
 function renderSigns() {
   $('signs').innerHTML = Object.entries(GESTURES).map(([g, what]) =>
-    `<li data-g="${g}"><span class="e">${SIGN_EMOJI[g]}</span><span>${what}</span></li>`).join('');
+    `<li data-g="${g}"><span class="star"><svg aria-hidden="true"><use href="#burst8"/></svg><span class="e">${SIGN_EMOJI[g]}</span></span><span class="what">${what}</span></li>`).join('');
 }
 function escapeHtml(s) { return s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]); }
 
@@ -455,19 +455,20 @@ function takeSnap() {
   // poster: ascii picture on a thick coloured mat with a printed caption
   const pic = document.createElement('canvas');
   paint(pic.getContext('2d'), pic, g, Math.max(900, g.cols * 9), 1);
-  const pad = 36, cap = 70;
+  const pad = 40, cap = 84;
   out.width = pic.width + pad * 2; out.height = pic.height + pad * 2 + cap;
-  const mat = g.theme.id === 'paper' ? '#293379' : g.theme.id === 'crate' ? '#e5a300' : g.theme.id === 'tomato' ? '#293379' : '#ee7302';
-  c.fillStyle = INK; c.fillRect(0, 0, out.width, out.height);
-  c.fillStyle = mat; c.fillRect(8, 8, out.width - 16, out.height - 16);
-  c.fillStyle = INK; c.fillRect(pad - 8, pad - 8, pic.width + 16, pic.height + 16);
+  c.fillStyle = PINK; c.fillRect(0, 0, out.width, out.height);
+  c.fillStyle = CREAM; c.fillRect(pad - 12, pad - 12, pic.width + 24, pic.height + 24);
+  c.fillStyle = DEEP; c.fillRect(pad - 4, pad - 4, pic.width + 8, pic.height + 8);
   c.drawImage(pic, pad, pad);
-  c.fillStyle = CREAM;
-  c.font = `48px "Patrick Hand", sans-serif`; c.textBaseline = 'middle';
-  c.fillText('ASCII MIRROR', pad, out.height - cap / 2 - 6);
-  c.font = `700 18px ${FONT}`; c.textAlign = 'right';
+  const capY = out.height - cap / 2 - 4;
+  c.textBaseline = 'middle';
+  c.font = `40px "Rubik Mono One", sans-serif`;
+  c.fillStyle = DEEP; c.fillText('ASCII MIRROR', pad + 3, capY + 4);
+  c.fillStyle = CREAM; c.fillText('ASCII MIRROR', pad, capY);
+  c.font = `800 18px ${FONT}`; c.textAlign = 'right'; c.fillStyle = DEEP;
   const d = new Date();
-  c.fillText(`no.${String(++snapsCount).padStart(2, '0')} · ${d.toLocaleDateString('en-GB')} · ${g.cols}x${g.rows}`, out.width - pad, out.height - cap / 2 - 4);
+  c.fillText(`no.${String(++snapsCount).padStart(2, '0')} · ${d.toLocaleDateString('en-GB')} · ${g.cols}x${g.rows}`, out.width - pad, capY);
 
   const text = toText(g.chars, g.cols, g.rows);
   out.toBlob(blob => addSnap(blob, text, snapsCount), 'image/png');
@@ -489,7 +490,7 @@ function addSnap(blob, text, n) {
 
 // ---------- start ----------
 async function init() {
-  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Patrick Hand"'); } catch { /* fonts are optional */ }
+  try { await document.fonts.load(`800 20px ${FONT}`); await document.fonts.load('20px "Rubik Mono One"'); } catch { /* fonts are optional */ }
   ctx.font = `800 100px ${FONT}`;
   cellW = ctx.measureText('M').width / 100 || 0.6;
   renderParts(); renderSigns(); setTheme(0);
@@ -503,7 +504,7 @@ async function init() {
     rgb[i * 3] = rgb[i * 3 + 1] = rgb[i * 3 + 2] = v;
   }
   const g = buildGrid({ rgb, cls: null, cols, rows, mode: 'ramp', ramp: ' .·:', toneOpts: {} });
-  paint(ctx, canvas, { chars: g.chars, colors: new Array(cols * rows).fill('#3b4290'), cols, rows, theme: THEMES[0] }, screen.clientWidth);
+  paint(ctx, canvas, { chars: g.chars, colors: new Array(cols * rows).fill(FOREST), cols, rows, theme: THEMES[0] }, screen.clientWidth);
   addEventListener('resize', () => { if (lastGrid && state.frozen) redrawIfFrozen(); });
 }
 init();
